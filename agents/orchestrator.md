@@ -17,6 +17,9 @@ la tasca necessiti coordinació.
    `python3 scripts/routing.py route --runtime .local/runtime.json --task .local/task.json`.
    Conserva el mateix registre d'intents en reintentar. No canviïs el nom de la
    tasca per esquivar el pressupost: cada intent fallit compta encara que canviï el model.
+   A Claude Code, els subagents de `.claude/agents/` ja porten model i esforç: per a
+   una delegació simple, invoca'ls directament sense els passos 2 i 3. Usa el router
+   quan calgui el registre d'intents o en motors sense subagents propis.
 4. Segueix l'acció retornada: `spawn`, `current`, `wait`, `handoff`, `blocked` o `stop`.
    `spawn` és un pla: invoca l'eina real i espera'n el resultat. A Codex selecciona
    l'agent natiu retornat, o model/esforç explícits si l'eina no ofereix rols. A
