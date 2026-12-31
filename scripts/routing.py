@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 import sys
 
@@ -15,8 +16,10 @@ EFFORTS = set(EFFORT_ORDER)
 CODEX_CAPACITY = {"gpt-5.6-luna": 0, "gpt-5.6-terra": 1, "gpt-5.6-sol": 1, "gpt-6-astra": 2}
 # Cursor subagent slugs observed for this project. Grok only; not a live catalogue.
 CURSOR_CAPACITY = {"cursor-grok-4.6-high-fast": 1, "grok-4.7-xhigh": 2}
-# Claude Code subagent models: Haiku light, Sonnet standard (and orchestrator), Opus deep.
-CLAUDE_CAPACITY = {"claude-haiku-5-5": 0, "claude-sonnet-5-5": 1, "claude-opus-5-5": 2}
+# Claude Code aliases: Haiku light, Sonnet standard (and orchestrator), Opus deep.
+# Claude Code resolves each alias to its current version, so releases need no edit here.
+CLAUDE_CAPACITY = {"haiku": 0, "sonnet": 1, "opus": 2}
+CLAUDE_ID = re.compile(r"claude-(haiku|sonnet|opus)-(\d+(?:-\d+)*)")
 ROLES = {"researcher", "implementer", "reviewer"}
 NATIVE_ENGINES = ("codex", "cursor", "claude")
 DESCRIPTIONS = {"light": "Narrow, low-risk, well-specified work: lookup, extraction, documentation or small verified changes.",
@@ -108,6 +111,8 @@ def runtime(data: dict, p: dict) -> dict:
         if "tiers" in data:
             raise RoutingError(f"{data['engine'].title()} tiers come only from policy; omit runtime tiers.")
         mappings = {tier: [p[data["engine"]][tier]] for tier in TIERS}
+        if data["engine"] == "claude":
+            data = claude_aliases(data)
     if not isinstance(mappings, dict) or set(mappings) != set(TIERS):
         raise RoutingError("Runtime mappings must cover light, standard and deep.")
     for choices in mappings.values():
@@ -116,6 +121,19 @@ def runtime(data: dict, p: dict) -> dict:
         for choice in choices:
             binding(choice)
     return data | {"tiers": mappings}
+
+
+def claude_aliases(data: dict) -> dict:
+    """Read an inventory of full Claude IDs as the aliases used by policy; the newest version of a family wins."""
+    def split(model: str) -> tuple[str, tuple]:
+        match = CLAUDE_ID.match(model)
+        return (match[1], tuple(map(int, match[2].split("-")))) if match else (model, (float("inf"),))
+    newest = {}
+    for item in data["available_models"]:
+        alias, version = split(item["id"])
+        if alias not in newest or version > newest[alias][0]:
+            newest[alias] = (version, item | {"id": alias})
+    return data | {"current_model": split(data["current_model"])[0], "available_models": [item for _, item in newest.values()]}
 
 
 def validate_task(task: dict) -> None:

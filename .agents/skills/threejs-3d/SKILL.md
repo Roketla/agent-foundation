@@ -27,8 +27,9 @@ directament; si es contradiuen, digues-ho. Aclareix quin resultat es vol:
   és un resultat acabat, tret que sigui l'estil demanat.
 - Fes aviat una versió sencera i dedica la major part de l'esforç a mirar-la i
   millorar-la: silueta, proporcions, cantells, materials, llum, ombres i composició.
-- Modela a la sessió principal amb el model més capaç disponible. No ho deleguis a
-  un nivell o una versió inferior; comprova quin model fixa `routing/policy.json`.
+- Modela amb el model més capaç disponible. Si la sessió principal no va amb el
+  nivell `deep` de `routing/policy.json`, canvia de model o delega l'escena sencera a
+  `foundation-deep`, amb les referències i els criteris. Mai a un nivell inferior.
 
 ## Mirar i corregir
 

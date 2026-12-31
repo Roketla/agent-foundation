@@ -54,17 +54,17 @@
   },
   "claude": {
     "light": {
-      "model": "claude-haiku-5-5",
+      "model": "haiku",
       "effort": "low",
       "agent": "foundation-light"
     },
     "standard": {
-      "model": "claude-sonnet-5-5",
+      "model": "sonnet",
       "effort": "medium",
       "agent": "foundation-standard"
     },
     "deep": {
-      "model": "claude-opus-5-5",
+      "model": "opus",
       "effort": "high",
       "agent": "foundation-deep"
     }

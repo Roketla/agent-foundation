@@ -2,6 +2,7 @@
 
 - Estat: acceptat
 - Data: 2026-10-26
+- Actualitzat per: 0007 (àlies en lloc de versions fixes)
 - Substitueix: cap (complementa 0002 i 0004)
 - Abast: selecció de models quan el motor és Claude Code
 

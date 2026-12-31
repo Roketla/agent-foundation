@@ -122,9 +122,16 @@ l'orquestrador i va amb Sonnet; delega en subagents amb model explícit:
 
 | Nivell | Model | Esforç | Treball |
 |---|---|---|---|
-| light | claude-haiku-5-5 | low | Cerca delimitada, extracció, documentació i canvis petits |
-| standard | claude-sonnet-5-5 | medium | Funcionalitats, integracions, tests i depuració habitual |
-| deep | claude-opus-5-5 | high | Arquitectura, risc alt, ambigüitat i revisions |
+| light | haiku | low | Cerca delimitada, extracció, documentació i canvis petits |
+| standard | sonnet | medium | Funcionalitats, integracions, tests i depuració habitual |
+| deep | opus | high | Arquitectura, risc alt, ambigüitat i revisions |
+
+Són àlies, no versions: Claude Code els resol a l'última versió disponible de cada
+família, sense editar la política quan surt un model. Segons el proveïdor o les
+restriccions del compte, un àlies pot apuntar a una versió anterior. El router
+accepta l'inventari amb àlies o amb IDs complets i sempre retorna l'àlies. Per fixar
+una versió en un projecte, usa `ANTHROPIC_DEFAULT_OPUS_MODEL` o l'equivalent.
+Font: [configuració de models](https://code.claude.com/docs/en/model-config).
 
 `role_floors` (a policy, per a tots els motors) fixa un mínim per rol: l'implementador
 pot ser light, l'investigador mai baixa de standard i el revisor sempre és deep. El
@@ -135,7 +142,7 @@ dades de clients i migracions són risc alt encara que el diff sigui petit.
 `.claude/agents/foundation-*.md` porta el `model` i l'`effort` de cada nivell. Es
 generen amb `render-claude` i `validate` en comprova la deriva. No hi ha permisos ni
 hooks generats. `CLAUDE_CAPACITY` a `scripts/routing.py` és la classificació revisada:
-un model nou s'hi afegeix, amb tests, no només al JSON. Comprova a la sessió que
+una família nova s'hi afegeix, amb tests, no només al JSON. Comprova a la sessió que
 l'`effort` de la capçalera s'aplica; si no es pot verificar, indica-ho.
 Font: [subagents de Claude Code](https://code.claude.com/docs/en/sub-agents).
 

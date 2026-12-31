@@ -1,6 +1,6 @@
 ---
 name: "foundation-light"
-model: "claude-haiku-5-5"
+model: "haiku"
 effort: "low"
 description: "Narrow, low-risk, well-specified work: lookup, extraction, documentation or small verified changes."
 ---
