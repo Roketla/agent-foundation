@@ -76,7 +76,7 @@ que la definició inicial és vàlida i s'han generat els documents.
 | Instruccions comunes | `AGENTS.md` | Entrada curta i lectura selectiva |
 | Entrevista | `.agents/skills/project-intake/` | Preguntes, represa i generació |
 | Perfils | `profiles/` | Corporate, ecommerce, SaaS, llibreria i servei |
-| Skills | `.agents/skills/` | 7 adaptadors i SEO/GEO locals, activats segons la tasca |
+| Skills | `.agents/skills/` | 7 adaptadors i SEO/GEO/3D locals, activats segons la tasca |
 | Fonts originals | `vendor/` | Versions fixades, dependències i llicències disponibles |
 | Catàleg i integritat | `skills/catalog.json`, `skills/lock.json` | Procedència, opcions i SHA-256 |
 | Rols d'agent | `agents/` | Coordinació, implementació i revisió sota demanda |
@@ -90,9 +90,10 @@ que la definició inicial és vàlida i s'han generat els documents.
 
 Les skills incloses són Clean Code, Frontend Design, Web Design Guidelines,
 UX Heuristics, Security Audit de Cloudflare, Webapp Testing, Systematic Debugging,
-[SEO](.agents/skills/seo/SKILL.md) i [GEO](.agents/skills/geo/SKILL.md).
+[SEO](.agents/skills/seo/SKILL.md), [GEO](.agents/skills/geo/SKILL.md) i
+[3D amb three.js](.agents/skills/threejs-3d/SKILL.md).
 SEO i GEO tenen entrades curtes i referències que es llegeixen només quan calen;
-no prometen indexació, posicionament ni citacions. Són deu skills descobribles
+no prometen indexació, posicionament ni citacions. Són onze skills descobribles
 comptant l’entrevista `project-intake`.
 Dues referències de Superpowers resolen les dependències de depuració. React Best
 Practices i Web Performance consten com a opcionals, **no instal·lades**.
@@ -103,7 +104,8 @@ Les mètriques inclouen un primer intent fallit; no s'hi atribueixen estalvis se
 
 La v0.6 incorpora l’entrada compacta, la revisió de descoberta i SEO/GEO.
 La v0.6.1 consolida els tres motors i corregeix el format dels agents de Cursor.
-Consulta els [canvis de 0.6.0](releases/0.6.0.md) i la
+La v0.7 afegeix la skill de 3D; vegeu els [canvis de 0.7.0](releases/0.7.0.md).
+Consulta també els [canvis de 0.6.0](releases/0.6.0.md) i la
 [migració de 0.6.1](releases/0.6.1.md).
 
 ## Límits de la base

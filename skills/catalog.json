@@ -135,6 +135,15 @@
       "adapter": null,
       "origin": "local",
       "reviewed_on": "2026-10-28"
+    },
+    {
+      "name": "threejs-3d",
+      "installed": true,
+      "role": "base",
+      "source": ".agents/skills/threejs-3d",
+      "adapter": null,
+      "origin": "local",
+      "reviewed_on": "2026-12-31"
     }
   ],
   "references": [

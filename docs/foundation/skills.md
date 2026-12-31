@@ -16,10 +16,11 @@ no estan instal·lades i no són ordres disponibles fins que s'incorporin.
 
 ## Skills locals i context
 
-`seo` i `geo` són skills pròpies a `.agents/skills/`, registrades al catàleg com
+`seo`, `geo` i `threejs-3d` són skills pròpies a `.agents/skills/`, registrades al catàleg com
 a `role: base`. Les seves referències es carreguen per necessitat i incorporen
 fonts oficials i data de revisió. No són fonts vendored i no entren al lock de
-tercers. Cal revalidar les polítiques dels cercadors abans de recomanacions noves.
+tercers. Cal revalidar les polítiques dels cercadors abans de recomanacions noves,
+i les versions i eleccions tècniques de `threejs-3d` abans d'un projecte 3D.
 
 Mantén una sola còpia descobrible de cada skill. L’entrada mínima i la descoberta
 per motor es documenten a `docs/foundation/context-loading.md`.
