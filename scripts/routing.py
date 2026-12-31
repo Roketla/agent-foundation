@@ -13,9 +13,7 @@ TIERS = ("light", "standard", "deep")
 EFFORT_ORDER = ("none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra")
 EFFORTS = set(EFFORT_ORDER)
 # Reviewed capability ceilings for native schema v1; not a live model catalogue.
-# Codex has no "latest" aliases: families are classified here, exact versions live in policy.
-CODEX_CAPACITY = {"luna": 0, "terra": 1, "sol": 1, "astra": 2}
-CODEX_ID = re.compile(r"gpt-(\d+(?:\.\d+)*)-(luna|terra|sol|astra)")
+CODEX_CAPACITY = {"gpt-5.6-luna": 0, "gpt-5.6-terra": 1, "gpt-5.6-sol": 1, "gpt-6-astra": 2}
 # Cursor subagent slugs observed for this project. Grok only; not a live catalogue.
 CURSOR_CAPACITY = {"cursor-grok-4.6-high-fast": 1, "grok-4.7-xhigh": 2}
 # Claude Code aliases: Haiku light, Sonnet standard (and orchestrator), Opus deep.
@@ -54,9 +52,7 @@ def policy(root: Path = ROOT) -> dict:
     # A JSON setting cannot enforce paid usage. Do not silently accept pretend budgets.
     if p["limits"].get("token_budget") is not None:
         raise RoutingError("Hard token budgets need a runtime executor; this router does not enforce them.")
-    codex = {v["model"]: CODEX_CAPACITY[m[2]] for v in p["codex"].values()
-             if isinstance(v, dict) and (m := CODEX_ID.fullmatch(str(v.get("model"))))}
-    native_block(p["codex"], codex, "Codex")
+    native_block(p["codex"], CODEX_CAPACITY, "Codex")
     native_block(p["cursor"], CURSOR_CAPACITY, "Cursor")
     native_block(p["claude"], CLAUDE_CAPACITY, "Claude")
     return p
@@ -278,28 +274,6 @@ default_subagent_reasoning_effort = {quote(standard['effort'])}
     return output
 
 
-def update_codex(p: dict, catalog: dict) -> dict[str, str]:
-    """Move each Codex tier to the newest listed version of its own family; never change family or go back."""
-    newest = {}
-    for item in catalog["models"]:
-        match = CODEX_ID.fullmatch(item["slug"])
-        if match and item.get("visibility") == "list":
-            version = tuple(map(int, match[1].split(".")))
-            efforts = {level["effort"] for level in item["supported_reasoning_levels"]}
-            newest[match[2]] = max(newest.get(match[2], ((), "", set())), (version, item["slug"], efforts), key=lambda x: x[0])
-    codex = {}
-    for tier, value in p["codex"].items():
-        current = CODEX_ID.fullmatch(value["model"])
-        version, slug, efforts = newest.get(current[2], ((), "", set()))
-        if version < tuple(map(int, current[1].split("."))):
-            raise RoutingError(f"The catalogue is older than policy or lacks the {current[2]} family.")
-        if value["effort"] not in efforts:
-            raise RoutingError(f"{slug} does not support effort {value['effort']}.")
-        codex[tier] = value | {"model": slug}
-    p = p | {"codex": codex}
-    return {"routing/policy.json": json.dumps(p, ensure_ascii=False, indent=2) + "\n"} | codex_files(p)
-
-
 def cursor_files(p: dict) -> dict[str, str]:
     manifest = {"schema_version": 1, "engine": "cursor",
                 "tiers": {tier: {"model": p["cursor"][tier]["model"], "effort": p["cursor"][tier]["effort"], "agent": p["cursor"][tier]["agent"]} for tier in TIERS}}
@@ -341,8 +315,6 @@ def main() -> int:
     sub.add_parser("render-codex", help="Emit generated files as JSON; review before writing .codex/.")
     sub.add_parser("render-cursor", help="Emit generated files as JSON; review before writing .cursor/.")
     sub.add_parser("render-claude", help="Emit generated files as JSON; review before writing .claude/.")
-    update = sub.add_parser("update-codex", help="Emit policy and .codex/ files with the newest version of each family.")
-    update.add_argument("--catalog", required=True, type=Path, help="Codex model catalogue (models.json).")
     for command in ("doctor", "route"):
         cmd = sub.add_parser(command)
         cmd.add_argument("--runtime", required=True, type=Path)
@@ -355,8 +327,6 @@ def main() -> int:
             result = validate()
         elif args.command == "render-codex":
             result = codex_files(p)
-        elif args.command == "update-codex":
-            result = update_codex(p, read(args.catalog))
         elif args.command == "render-cursor":
             result = cursor_files(p)
         elif args.command == "render-claude":

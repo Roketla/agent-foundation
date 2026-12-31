@@ -20,17 +20,17 @@
   },
   "codex": {
     "light": {
-      "model": "gpt-6-luna",
+      "model": "gpt-5.6-luna",
       "effort": "low",
       "agent": "foundation-light"
     },
     "standard": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-5.6-terra",
       "effort": "medium",
       "agent": "foundation-standard"
     },
     "deep": {
-      "model": "gpt-6.3-astra",
+      "model": "gpt-6-astra",
       "effort": "high",
       "agent": "foundation-deep"
     }

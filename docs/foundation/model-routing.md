@@ -6,9 +6,9 @@ pla de delegació; el motor l'executa. El script no crida models ni transmet dad
 
 | Nivell | Codex | Esforç | Treball |
 |---|---|---|---|
-| light | gpt-6-luna | low | Cerca delimitada, extracció, documentació i petits canvis verificables |
-| standard | gpt-6.1-terra | medium | Funcionalitats, integracions, tests i depuració habitual |
-| deep | gpt-6.3-astra | high | Arquitectura, risc elevat, ambigüitat i problemes entre components |
+| light | gpt-5.6-luna | low | Cerca delimitada, extracció, documentació i petits canvis verificables |
+| standard | gpt-5.6-terra | medium | Funcionalitats, integracions, tests i depuració habitual |
+| deep | gpt-6-astra | high | Arquitectura, risc elevat, ambigüitat i problemes entre components |
 
 Terra és el valor inicial del principal. Una sessió existent o selecció explícita
 del client pot prevaler; el repositori no canvia retroactivament el model actiu.
@@ -29,18 +29,6 @@ La configuració deriva de policy. `python3 scripts/routing.py validate` detecta
 divergències. Per canviar models/límits, modifica policy, executa `render-codex`,
 revisa el JSON retornat i actualitza els quatre fitxers amb l'autorització d'escriptura
 del teu entorn. No es sobreescriuen configuracions automàticament.
-
-Codex no té àlies d'última versió. Per pujar cada nivell a la més nova de la seva
-família, sense canviar de família ni baixar de versió:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/openai/codex/main/codex-rs/models-manager/models.json -o .local/codex-models.json
-python3 scripts/routing.py update-codex --catalog .local/codex-models.json
-```
-
-Retorna `routing/policy.json` i els quatre fitxers de `.codex/`; revisa'ls abans
-d'escriure'ls i actualitza la taula d'aquest document. GPT-6.1 Terra demana Codex CLI
-0.159.0 o posterior.
 
 En un checkout de confiança, comprova la fila config de `codex --strict-config
 doctor --summary`. El diagnòstic també comprova serveis externs: un error de xarxa
@@ -72,7 +60,7 @@ la disponibilitat és desconeguda i no autoritza delegació.
   omet aquest camp: es deriva de policy i es rebutgen sobreescriptures dins de runtime.
 
 Els nivells natius es contrasten amb CODEX_CAPACITY, CLAUDE_CAPACITY i CURSOR_CAPACITY
-a scripts/routing.py, classificacions revisades, no catàlegs vius. Una família nova, o un Grok nou, requereix revisar aquesta
+a scripts/routing.py, classificacions revisades, no catàlegs vius. Un model nou requereix revisar aquesta
 classificació i els tests, no només canviar-ne el nom al JSON. Els mínims d'esforç
 natius són low/medium/high. Altres motors normalitzen els seus esforços a les
 etiquetes admeses només quan n'han comprovat l'equivalència; sense aquesta evidència

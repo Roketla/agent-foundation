@@ -17,7 +17,7 @@ class RoutingTests(unittest.TestCase):
         self.policy = r.policy()
         self.runtime = {
             "schema_version": 1, "engine": "codex", "inventory_source": "session",
-            "current_model": "gpt-6.1-terra", "can_spawn": True, "can_select_model": True,
+            "current_model": "gpt-5.6-terra", "can_spawn": True, "can_select_model": True,
             "current_effort": "medium", "can_select_effort": True, "max_parallel_subagents": 2,
             "available_models": [{"id": m["model"], "efforts": [m["effort"]]} for m in self.policy["codex"].values()],
         }
@@ -29,17 +29,17 @@ class RoutingTests(unittest.TestCase):
     def test_clear_small_change_uses_luna(self):
         result = self.route()
         self.assertEqual(result["action"], "spawn")
-        self.assertEqual(result["selection"]["model"], "gpt-6-luna")
+        self.assertEqual(result["selection"]["model"], "gpt-5.6-luna")
         self.assertEqual(result["selection"]["effort"], "low")
         self.assertFalse(result["executed"])
 
     def test_routine_implementation_uses_terra(self):
-        self.assertEqual(self.route(complexity="standard")["selection"]["model"], "gpt-6.1-terra")
+        self.assertEqual(self.route(complexity="standard")["selection"]["model"], "gpt-5.6-terra")
 
     def test_high_risk_small_diff_goes_directly_to_astra(self):
         result = self.route(risk="high")
         self.assertEqual(result["tier"], "deep")
-        self.assertEqual(result["selection"]["model"], "gpt-6.3-astra")
+        self.assertEqual(result["selection"]["model"], "gpt-6-astra")
 
     def test_high_uncertainty_goes_directly_to_astra(self):
         self.assertEqual(self.route(uncertainty="high")["tier"], "deep")
@@ -49,7 +49,7 @@ class RoutingTests(unittest.TestCase):
 
     def test_roles_are_independent_of_tier(self):
         for role in r.ROLES:
-            self.assertEqual(self.route(role=role, risk="high")["selection"]["model"], "gpt-6.3-astra")
+            self.assertEqual(self.route(role=role, risk="high")["selection"]["model"], "gpt-6-astra")
 
     def test_failed_attempt_escalates_with_a_global_attempt_budget(self):
         self.assertEqual(self.route(attempts=["light"])["tier"], "standard")
@@ -76,7 +76,7 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(self.route(active_subagents=1)["action"], "wait")
 
     def test_current_model_support_is_not_current_reasoning_effort(self):
-        self.runtime["current_model"] = "gpt-6.3-astra"
+        self.runtime["current_model"] = "gpt-6-astra"
         self.runtime["available_models"][2]["efforts"] = ["low", "high", "xhigh"]
         for effort in ("low", ""):
             self.runtime["current_effort"] = effort
@@ -105,7 +105,7 @@ class RoutingTests(unittest.TestCase):
 
     def test_depth_limit_never_creates_grandchildren(self):
         self.assertEqual(self.route(depth=1)["action"], "current")
-        self.runtime["current_model"] = "gpt-6-luna"
+        self.runtime["current_model"] = "gpt-5.6-luna"
         self.assertEqual(self.route(depth=1, risk="high")["action"], "handoff")
 
     def test_no_delegation_for_dependent_or_tiny_task(self):
@@ -293,7 +293,7 @@ class NativeConfigTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "routing").mkdir()
-            for changes in ({"model": "gpt-6-luna"}, {"effort": "low"}):
+            for changes in ({"model": "gpt-5.6-luna"}, {"effort": "low"}):
                 p = r.policy()
                 p["codex"]["deep"].update(changes)
                 (root / "routing/policy.json").write_text(json.dumps(p))
@@ -353,23 +353,6 @@ class NativeConfigTests(unittest.TestCase):
             (root / "routing/policy.json").write_text(json.dumps(p))
             with self.assertRaises(r.RoutingError):
                 r.policy(root)
-
-    def catalog(self, *slugs, visibility="list"):
-        return {"models": [{"slug": s, "visibility": visibility, "supported_reasoning_levels": [
-            {"effort": e} for e in ("low", "medium", "high")]} for s in slugs]}
-
-    def test_update_codex_takes_the_newest_listed_version_of_each_family(self):
-        catalog = self.catalog("gpt-7-luna", "gpt-6.9-terra", "gpt-6.10-terra", "gpt-9-sol", "gpt-7.1-astra")
-        catalog["models"] += self.catalog("gpt-8-astra", visibility="hide")["models"]
-        files = r.update_codex(r.policy(), catalog)
-        codex = json.loads(files["routing/policy.json"])["codex"]
-        self.assertEqual([codex[t]["model"] for t in r.TIERS], ["gpt-7-luna", "gpt-6.10-terra", "gpt-7.1-astra"])
-        self.assertIn('model = "gpt-7.1-astra"', files[".codex/agents/foundation-deep.toml"])
-
-    def test_update_codex_rejects_old_or_incomplete_catalogues(self):
-        for slugs in (("gpt-5-luna", "gpt-5-terra", "gpt-5-astra"), ("gpt-7-luna", "gpt-7-terra")):
-            with self.assertRaises(r.RoutingError):
-                r.update_codex(r.policy(), self.catalog(*slugs))
 
     def test_cursor_deep_tier_cannot_use_the_standard_grok(self):
         with tempfile.TemporaryDirectory() as temp:
