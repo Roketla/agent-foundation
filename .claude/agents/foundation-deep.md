@@ -1,6 +1,6 @@
 ---
 name: "foundation-deep"
-model: "claude-opus-5-5"
+model: "opus"
 effort: "high"
 description: "High-risk or ambiguous work, architecture and complex cross-component analysis. Not routine tasks."
 ---

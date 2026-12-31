@@ -146,26 +146,41 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(self.route(risk="high")["action"], "blocked")
 
     def claude_runtime(self, models=None):
-        models = models or {"claude-haiku-5-5": "low", "claude-sonnet-5-5": "medium", "claude-opus-5-5": "high"}
-        self.runtime.update(engine="claude", current_model="claude-sonnet-5-5", current_effort="medium",
+        models = models or {"haiku": "low", "sonnet": "medium", "opus": "high"}
+        self.runtime.update(engine="claude", current_model="sonnet", current_effort="medium",
                             available_models=[{"id": m, "efforts": [e]} for m, e in models.items()])
         self.runtime.pop("tiers", None)
 
     def test_claude_selects_haiku_sonnet_opus_by_tier(self):
         self.claude_runtime()
-        self.assertEqual(self.route()["selection"]["model"], "claude-haiku-5-5")
-        self.assertEqual(self.route(complexity="standard")["selection"]["model"], "claude-sonnet-5-5")
-        self.assertEqual(self.route(risk="high")["selection"]["model"], "claude-opus-5-5")
+        self.assertEqual(self.route()["selection"]["model"], "haiku")
+        self.assertEqual(self.route(complexity="standard")["selection"]["model"], "sonnet")
+        self.assertEqual(self.route(risk="high")["selection"]["model"], "opus")
 
     def test_claude_orchestrator_works_directly_when_task_is_standard(self):
         self.claude_runtime()
         result = self.route(complexity="standard", independent=False)
         self.assertEqual(result["action"], "current")
-        self.assertEqual(result["selection"]["model"], "claude-sonnet-5-5")
+        self.assertEqual(result["selection"]["model"], "sonnet")
 
     def test_claude_does_not_silently_downgrade_when_opus_is_missing(self):
-        self.claude_runtime({"claude-haiku-5-5": "low", "claude-sonnet-5-5": "medium"})
+        self.claude_runtime({"haiku": "low", "sonnet": "medium"})
         self.assertEqual(self.route(risk="high")["action"], "blocked")
+
+    def test_claude_full_ids_of_any_version_match_the_aliases(self):
+        self.claude_runtime({"claude-haiku-5-5": "low", "claude-sonnet-5-6": "medium", "claude-opus-5-6": "high"})
+        self.runtime["current_model"] = "claude-sonnet-5-6"
+        self.assertEqual(self.route(risk="high")["selection"]["model"], "opus")
+        self.assertEqual(self.route(complexity="standard", independent=False)["action"], "current")
+
+    def test_claude_uses_the_newest_version_of_a_family(self):
+        self.claude_runtime({"claude-opus-5-10": "high", "claude-opus-5-6": "low", "sonnet": "medium"})
+        self.assertEqual(self.route(risk="high")["selection"]["model"], "opus")
+        self.claude_runtime({"claude-opus-5-10": "low", "claude-opus-5-6": "high", "sonnet": "medium"})
+        self.assertEqual(self.route(risk="high")["action"], "blocked")
+
+    def test_claude_policy_never_pins_a_version(self):
+        self.assertEqual([r.policy()["claude"][tier]["model"] for tier in r.TIERS], ["haiku", "sonnet", "opus"])
 
     def test_claude_mapping_cannot_be_overridden_in_runtime(self):
         self.claude_runtime()
@@ -175,9 +190,9 @@ class RoutingTests(unittest.TestCase):
 
     def test_reviewer_is_always_deep_and_researcher_at_least_standard(self):
         self.claude_runtime()
-        self.assertEqual(self.route(role="reviewer")["selection"]["model"], "claude-opus-5-5")
-        self.assertEqual(self.route(role="researcher")["selection"]["model"], "claude-sonnet-5-5")
-        self.assertEqual(self.route(role="implementer")["selection"]["model"], "claude-haiku-5-5")
+        self.assertEqual(self.route(role="reviewer")["selection"]["model"], "opus")
+        self.assertEqual(self.route(role="researcher")["selection"]["model"], "sonnet")
+        self.assertEqual(self.route(role="implementer")["selection"]["model"], "haiku")
 
     def test_other_provider_uses_explicit_mapping_and_skips_unavailable_preference(self):
         self.runtime.update(engine="other", current_model="provider/balanced", available_models=[
@@ -329,7 +344,7 @@ class NativeConfigTests(unittest.TestCase):
             root = Path(temp)
             (root / "routing").mkdir()
             p = r.policy()
-            p["claude"]["deep"]["model"] = "claude-sonnet-5-5"
+            p["claude"]["deep"]["model"] = "sonnet"
             (root / "routing/policy.json").write_text(json.dumps(p))
             with self.assertRaises(r.RoutingError):
                 r.policy(root)

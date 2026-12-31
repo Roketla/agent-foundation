@@ -1,6 +1,6 @@
 ---
 name: "foundation-standard"
-model: "claude-sonnet-5-5"
+model: "sonnet"
 effort: "medium"
 description: "Bounded implementation, integration, tests and moderate debugging."
 ---
